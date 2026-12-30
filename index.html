@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전주대 학생총회 인원</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#1540c4;--deep:#0e2f98;--ink:#fff;--soft:#d5dfff;--hot:#ff8a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Gothic A1","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:24px max(5vw,16px)}.band>*{max-width:960px;margin-inline:auto}
+h1,h2,p{margin:0}h2{font-size:24px;font-weight:900;line-height:1.2}
+a{color:inherit}button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.top h1{font-size:20px;font-weight:900}.top p{color:var(--soft);font-size:14px}
+.now{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;margin-block:20px 18px}
+#n{font-size:clamp(88px,26vw,190px);font-weight:900;line-height:.95;letter-spacing:-.04em}
+#n small{font-size:.35em;letter-spacing:0}
+#left{font-size:clamp(24px,6vw,36px);font-weight:900;line-height:1.2;color:var(--hot)}
+#pct,#when{color:var(--soft)}
+#dots{display:block;width:100%}
+#dots .on{fill:#fff}#dots .new{fill:var(--hot)}#dots .off{fill:var(--deep)}
+#state{font-size:14px;color:var(--soft);margin-top:12px}
+</style>
+<main>
+<section class="band">
+<div class="top"><h1>전주대 학생총회 참석 인원</h1><p>비공식 집계</p></div>
+<div class="now"><div id="n" aria-live="polite">–<small>명</small></div>
+<div><p id="left">불러오는 중</p><p id="pct"></p><p id="when"></p></div></div>
+<svg id="dots" role="img" aria-label="점 하나가 한 명인 참석 현황"></svg>
+<p id="state">점 하나가 한 명이에요. 최신 기록을 불러오는 중이에요.</p>
+</section>
+<style>
+.log{background:var(--deep)}#rows{list-style:none;padding:0;margin-block:16px 0}
+#rows li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:8px}
+#rows .bar{height:26px;background:var(--bg);border-radius:4px;overflow:hidden}
+#rows .bar i{display:block;height:100%;background:#fff}#rows li:first-child .bar i{background:var(--hot)}
+#rows b{font-weight:900}#rows span{color:var(--soft);font-size:14px}
+.src{color:var(--soft);font-size:14px;margin-top:16px}
+</style>
+<section class="band log"><h2>시간별 인원</h2><ul id="rows"></ul>
+<p class="src">숫자 출처는 총학생회 인스타그램 <a href="https://www.instagram.com/jjuniv.stu/">@jjuniv.stu</a>와 <a href="https://www.youtube.com/live/8E_DYYROFFA">유튜브 라이브</a>예요. 화면에 나온 숫자를 직접 옮겨 적기 때문에 현장보다 늦을 수 있어요. 남은 인원은 개회 정족수에서 참석 인원을 빼서 계산해요.</p></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),pad=x=>String(x).padStart(2,'0');
+let list=[],quorum=890;
+const num=x=>Number(x)||0,fmt=x=>num(x).toLocaleString('ko-KR');
+function dots(){
+  const w=$('dots').clientWidth||340,cols=w<560?30:w<800?45:60,s=w/cols,h=Math.ceil(quorum/cols)*s;
+  const c=list[0]?.count||0,p=list[1]?.count??c;let o='';
+  for(let i=0;i<quorum;i++)o+=`<circle class="${i>=c?'off':i>=p?'new':'on'}" cx="${((i%cols+.5)*s).toFixed(1)}" cy="${((Math.floor(i/cols)+.5)*s).toFixed(1)}" r="${(s*.36).toFixed(1)}"/>`;
+  $('dots').setAttribute('viewBox',`0 0 ${w} ${h}`);$('dots').style.height=h+'px';$('dots').innerHTML=o;
+}
+function draw(){
+  const a=list[0];
+  if(a){
+    $('n').firstChild.data=fmt(a.count);
+    const l=quorum-a.count,[d,t]=a.at.split('T'),[,m,day]=d.split('-');
+    $('left').textContent=l>0?`정족수까지 ${fmt(l)}명`:'정족수를 채웠어요';
+    $('pct').textContent=`${fmt(quorum)}명 중 ${(a.count/quorum*100).toFixed(1)}%`;
+    $('when').textContent=`${+m}월 ${+day}일 ${t} 기준`;
+  }else{$('n').firstChild.data='0';$('left').textContent='아직 기록이 없어요';$('pct').textContent=`정족수 ${fmt(quorum)}명`;$('when').textContent=''}
+  $('rows').replaceChildren(...list.map((r,i)=>{
+    const li=document.createElement('li'),t=document.createElement('b'),bar=document.createElement('div'),f=document.createElement('i'),e=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
+    t.textContent=r.at.split('T')[1];bar.className='bar';f.style.width=Math.min(100,r.count/quorum*100)+'%';bar.append(f);
+    b.textContent=fmt(r.count)+'명';const p=list[i+1];
+    if(p){const g=r.count-p.count;s.textContent=` ${g<0?'−':'+'}${fmt(Math.abs(g))}`}
+    e.append(b,s);li.append(t,bar,e);return li}));
+  dots();
+}
+const note=t=>$('state').textContent='점 하나가 한 명이에요. '+t;
+const ro=new ResizeObserver(dots);ro.observe($('dots').parentElement);
+async function load(){
+  try{
+    const res=await fetch('data.txt?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)throw 0;
+    const txt=await res.text(),y=new Date().getFullYear(),out=[];let q=0;
+    for(const line of txt.split('\n')){
+      let m=line.match(/^\s*정족수\s+([\d,]+)/);if(m){q=num(m[1].replace(/,/g,''));continue}
+      m=line.match(/^\s*(\d{1,2})[-\/.](\d{1,2})\s+(\d{1,2}):(\d\d)\s+([\d,]+)/);
+      if(m)out.push({count:num(m[5].replace(/,/g,'')),at:`${y}-${pad(m[1])}-${pad(m[2])}T${pad(m[3])}:${m[4]}`});
+    }
+    if(!out.length)throw 0;
+    if(q>0&&q<=20000)quorum=q;
+    list=out.sort((a,b)=>a.at<b.at?1:-1);draw();
+    note('주황 점은 직전 기록보다 늘어난 인원이고, 숫자는 30초마다 새로 불러와요.');
+  }catch(e){note('숫자를 불러오지 못했어요. 잠시 뒤 다시 시도할게요.')}
+}
+load();setInterval(load,30000);
+}
+</script>
+</body></html>
